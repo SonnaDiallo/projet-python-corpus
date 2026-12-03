@@ -112,6 +112,19 @@ def statistiques_auteur(corpus):
         print(f"Taille moyenne de ses documents : {auteur.taille_moyenne():.0f} caractères")
 
 
+def demo_td6(corpus):
+    #TD6 : recherche, concordancier et statistiques textuelles.
+    print("\n--- Recherche du mot 'carbon' (3 premiers passages) ---")
+    for passage in corpus.search("carbon", contexte=40)[:3]:
+        print("...", passage, "...")
+
+    print("\n--- Concordancier de 'climate change' ---")
+    print(corpus.concorde("climate change", contexte=30).head(10).to_string())
+
+    print("\n--- Statistiques textuelles ---")
+    corpus.stats(n=15)
+
+
 if __name__ == "__main__":
     corpus = construire_corpus()
     print(repr(corpus))
@@ -123,7 +136,9 @@ if __name__ == "__main__":
 
     print()
     statistiques_auteur(corpus)
-    
+
+    demo_td6(corpus)
+
     # Création du corpus
     corpus = Corpus("Mon corpus")
 

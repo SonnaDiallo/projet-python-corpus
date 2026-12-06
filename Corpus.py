@@ -96,7 +96,7 @@ class Corpus:
     def __repr__(self):
         return f"Corpus '{self.__nom}' : {self.__ndoc} documents, {self.__naut} auteurs"
 
-    # ---------- Sauvegarde / chargement via un DataFrame ----------
+    #Sauvegarde / chargement via un DataFrame 
 
     def save(self, chemin):
         #Enregistre le corpus dans un fichier CSV (séparateur tabulation).
@@ -128,7 +128,7 @@ class Corpus:
         for document in self.__id2doc.values():
             print(f"{document.getTitre()}, source: {document.getType()}")
 
-    # ---------- TD6 partie 1 : expressions régulières ----------
+    # expressions régulières
 
     def __get_chaine(self):
         #Concatène tous les textes une seule fois (au premier appel), un document par ligne.
@@ -145,18 +145,13 @@ class Corpus:
         return chaine, list(re.finditer(motif, chaine, flags=re.IGNORECASE))
 
     def search(self, motif, contexte=40, regex=False):
-        """Retourne la liste des passages contenant le mot-clef (TD6, 1.1).
-
-        Un passage = l'occurrence entourée de `contexte` caractères de chaque côté,
-        sans jamais dépasser les limites du document. Insensible à la casse ;
-        `regex=True` permet de passer une expression régulière au lieu d'un texte brut.
+        """Retourne la liste des passages contenant le mot-clef.
+        regex=True permet de passer une expression régulière au lieu d'un texte brut.
         """
         df = self.concorde(motif, contexte, regex)
         return (df["contexte gauche"] + df["motif trouvé"] + df["contexte droit"]).tolist()
 
     def concorde(self, motif, contexte=30, regex=False):
-        """Concordancier de l'expression (TD6, 1.2) : DataFrame avec les colonnes
-        'contexte gauche', 'motif trouvé' et 'contexte droit'."""
         chaine, trouves = self.__occurrences(motif, regex)
         lignes = []
         for m in trouves:
@@ -170,16 +165,9 @@ class Corpus:
                            "contexte droit": chaine[m.end():fin]})
         return pd.DataFrame(lignes, columns=["contexte gauche", "motif trouvé", "contexte droit"])
 
-    # ---------- TD6 partie 2 : statistiques textuelles ----------
+    # statistiques textuelles 
 
     def __construire_vocabulaire(self):
-        """Construit vocabulaire et fréquences en UN SEUL parcours du corpus (TD6, 2.3 à 2.5).
-
-        Pour chaque document : nettoyage, découpage en mots, puis
-          - tf (term frequency)     : nombre total d'occurrences du mot dans le corpus
-          - df (document frequency) : nombre de documents contenant le mot
-        Le dictionnaire vocab évite les doublons (pas besoin d'un set intermédiaire).
-        """
         vocab = {}
         for doc in self.__id2doc.values():
             mots = tokeniser(nettoyer_texte(doc.getTexte()))
@@ -211,7 +199,7 @@ class Corpus:
         return self.__freq
 
     def stats(self, n=10):
-        """Affiche le nombre de mots différents et les n mots les plus fréquents (TD6, partie 2)."""
+        #Affiche le nombre de mots différents et les n mots les plus fréquents
         freq = self.getFreq()
         print(f"Nombre de documents      : {self.__ndoc}")
         print(f"Nombre total de mots     : {freq['term frequency'].sum()}")

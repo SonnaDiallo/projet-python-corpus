@@ -1,7 +1,7 @@
 """Module SearchEngine : moteur de recherche par mots-clefs (TD7).
 
 La matrice Documents x Mots est construite à la main (pas de scikit-learn) ;
-scipy.sparse sert uniquement à stocker efficacement cette matrice très creuse.
+scipy.sparse sert uniquement à stocker efficacement cette matrice creuse.
 """
 
 from collections import Counter
@@ -16,11 +16,10 @@ from Texte import nettoyer_texte, tokeniser
 class SearchEngine:
     """Moteur de recherche construit à partir d'un objet Corpus.
 
-    Attributs :
-        vocab     : {mot : {"id", "tf", "df"}} (TD7 1.1 et 1.3)
-        mat_TF    : matrice creuse documents x mots, valeurs = nombre d'occurrences (1.2)
-        idf       : vecteur des IDF, un par mot (1.4)
-        mat_TFxIDF: matrice creuse documents x mots, valeurs = TF x IDF (1.4)
+        vocab     : {mot : {"id", "tf", "df"}}
+        mat_TF    : matrice creuse documents x mots, valeurs = nombre d'occurrences 
+        idf       : vecteur des IDF, un par mot
+        mat_TFxIDF: matrice creuse documents x mots, valeurs = TF x IDF 
     """
 
     def __init__(self, corpus):
@@ -31,15 +30,15 @@ class SearchEngine:
         self.__calculer_stats_vocab()
         self.__construire_mat_TFxIDF()
 
-    # ---------- Partie 1 : matrice Documents x Mots ----------
+    # matrice Documents x Mots 
 
     def __construire_vocab(self):
-        #1.1 : vocabulaire trié par ordre alphabétique (déjà construit par Corpus).
+        #vocabulaire trié par ordre alphabétique (déjà construit par Corpus).
         self.vocab = {mot: dict(infos) for mot, infos in self.corpus.getVocabulaire().items()}
         self.mots = list(self.vocab)  # mots[j] = mot de la colonne j
 
     def __construire_mat_TF(self):
-        #1.2 : matrice TF, construite en COO (lignes, colonnes, valeurs) puis convertie en CSR.
+        #matrice TF, construite en COO (lignes, colonnes, valeurs) puis convertie en CSR.
         lignes, colonnes, valeurs = [], [], []
         for i, doc in enumerate(self.docs):
             compte = Counter(tokeniser(nettoyer_texte(doc.getTexte())))
@@ -51,7 +50,7 @@ class SearchEngine:
                                  shape=(len(self.docs), len(self.vocab)), dtype=float)
 
     def __calculer_stats_vocab(self):
-        #1.3 : tf (total d'occurrences) et df (nombre de documents) calculés depuis la matrice.
+        #tf (total d'occurrences) et df (nombre de documents) calculés depuis la matrice.
         tf = np.asarray(self.mat_TF.sum(axis=0)).ravel()
         df = self.mat_TF.getnnz(axis=0)      # nombre de cases non nulles par colonne
         for mot, infos in self.vocab.items():
@@ -59,13 +58,13 @@ class SearchEngine:
             infos["df"] = int(df[infos["id"]])
 
     def __construire_mat_TFxIDF(self):
-        #1.4 : TFxIDF avec idf = log(N / df).
+        #FxIDF avec idf = log(N / df).
         n_docs = len(self.docs)
         df = np.array([self.vocab[mot]["df"] for mot in self.mots], dtype=float)
         self.idf = np.log(n_docs / df)
         self.mat_TFxIDF = (self.mat_TF @ diags(self.idf)).tocsr()
 
-    # ---------- Partie 2 : moteur de recherche ----------
+    #moteur de recherche
 
     def vecteur_requete(self, requete):
         #Transforme les mots-clefs en vecteur (1 x nombre de mots) ; mots inconnus ignorés.
@@ -75,11 +74,7 @@ class SearchEngine:
                           shape=(1, len(self.vocab)), dtype=float)
 
     def search(self, requete, n=5, mesure="tfidf"):
-        """Retourne les n meilleurs documents pour la requête, sous forme de DataFrame.
-
-        mesure : "tfidf" (par défaut) ou "tf" ; la similarité est le cosinus.
-        Colonnes : score, titre, auteur, date, origine, url (l'index est l'id du document).
-        """
+        #Retourne les n meilleurs documents pour la requête, sous forme de DataFrame.
         mat = self.mat_TFxIDF if mesure == "tfidf" else self.mat_TF
         q = self.vecteur_requete(requete)
         if mesure == "tfidf":

@@ -188,6 +188,9 @@ class Corpus:
                     vocab[mot] = {"id": len(vocab), "tf": 0, "df": 0}
                 vocab[mot]["tf"] += nb
                 vocab[mot]["df"] += 1
+        #tri des mots par ordre alphabetique et attribution des id definitifs
+        vocab = {mot:{"id":i, "tf": vocab[mot]["tf"], "df": vocab[mot]["df"]}
+                for i, mot in enumerate(sorted(vocab))}       
         self.__vocab = vocab
         self.__freq = (pd.DataFrame({"mot": list(vocab),
                                      "term frequency": [v["tf"] for v in vocab.values()],

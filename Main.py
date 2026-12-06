@@ -16,6 +16,8 @@ import xmltodict
 from Corpus import Corpus
 from Document import Document, ArxivDocument, HackerNewsDocument
 from DocumentGenerator import   DocumentGenerator
+from SearchEngine import SearchEngine
+from Texte import supprimer_balises, nettoyer_texte
 
 THEME = "climate"
 FICHIER_CORPUS = "corpus.csv"
@@ -112,32 +114,89 @@ def statistiques_auteur(corpus):
         print(f"Taille moyenne de ses documents : {auteur.taille_moyenne():.0f} caractères")
 
 
-def demo_td6(corpus):
-    #TD6 : recherche, concordancier et statistiques textuelles.
-    print("\n--- Recherche du mot 'carbon' (3 premiers passages) ---")
-    for passage in corpus.search("carbon", contexte=40)[:3]:
+def test_td6(corpus):
+    #TD6 : tests de la recherche, du concordancier, du nettoyage et des statistiques.
+    print("\n search('carbon') ")
+    passages = corpus.search("carbon", contexte=40)
+    print("Nombre de passages :", len(passages))
+    for passage in passages[:3]:
         print("...", passage, "...")
 
-    print("\n--- Concordancier de 'climate change' ---")
-    print(corpus.concorde("climate change", contexte=30).head(10).to_string())
+    print("\n concordancier de 'climate change' ")
+    concordance = corpus.concorde("climate change", contexte=30)
+    print("Nombre de lignes :", len(concordance))
+    print(concordance.head(5).to_string())
 
-    print("\n--- Statistiques textuelles ---")
+    print("\n supprimer_balises ")
+    texte_html = 'Voir <a href="https://x.org" rel="nofollow">ce lien</a> et <i>ceci</i>.'
+    print("Avant :", texte_html)
+    print("Après :", supprimer_balises(texte_html))
+
+    print("\n nettoyer_texte ")
+    texte_brut = "Hello<p>World, it's 2024!\nNew\tline <pre><code>x=1</code></pre>"
+    print("Avant :", repr(texte_brut))
+    print("Après :", repr(nettoyer_texte(texte_brut)))
+
+    print("\n vocabulaire et tableau freq ")
+    freq = corpus.getFreq()
+    print("Mots différents :", len(freq))
+    print("Mots du vocabulaire = lignes de freq :", len(corpus.getVocabulaire()) == len(freq))
+    print(freq.loc[["climate", "change", "carbon"]])
+
+    print("\n stats ")
     corpus.stats(n=15)
+
+
+def test_td7(corpus):
+    #TD7 : tests du moteur de recherche (matrices TF et TFxIDF, cosinus).
+    moteur = SearchEngine(corpus)
+
+    print("\n vocabulaire trié alphabétiquement ")
+    vocab = moteur.vocab
+    print("Vocabulaire trié :", list(vocab) == sorted(vocab))
+    print("Ids de 0 à n-1   :", all(v["id"] == i for i, v in enumerate(vocab.values())))
+    print("Premiers mots    :", list(vocab.items())[:3])
+
+    print("\n matrice TF ")
+    print(f"Matrice TF : {moteur.mat_TF.shape[0]} documents x {moteur.mat_TF.shape[1]} mots")
+
+    print("\n tf et df du vocabulaire (calculés depuis la matrice) ")
+    print("climate :", vocab["climate"])
+
+    print("\n TFxIDF (idf d'un mot courant < idf d'un mot rare) ")
+    print("idf('climate') =", round(moteur.idf[vocab["climate"]["id"]], 3),
+          "| idf('ipcc') =", round(moteur.idf[vocab["ipcc"]["id"]], 3))
+
+    requete = "climate model prediction"
+    print(f"\n Recherche TFxIDF : '{requete}' ")
+    print(moteur.search(requete, 5)[["score", "titre", "origine"]].to_string())
+    print(f"\n Recherche TF : '{requete}' ")
+    print(moteur.search(requete, 3, mesure="tf")[["score", "titre", "origine"]].to_string())
+
+    print("Mot inconnu -> nb résultats :", len(moteur.search("zzzzqq", 5)))
+    print("Requête vide -> nb résultats :", len(moteur.search("", 5)))
+
+    requete = input("\nVotre requête (laisser vide pour passer) : ").strip()
+    if requete:
+        resultats = moteur.search(requete, 5)
+        print(resultats[["score", "titre", "origine"]].to_string() if len(resultats)
+              else "Aucun document trouvé.")
 
 
 if __name__ == "__main__":
     corpus = construire_corpus()
     print(repr(corpus))
 
-    print("\n--- 5 documents les plus récents ---")
+    print("\n 5 documents les plus récents ")
     corpus.afficher_par_date(5)
-    print("\n--- 5 premiers documents par titre ---")
+    print("\n 5 premiers documents par titre ")
     corpus.afficher_par_titre(5)
 
     print()
     statistiques_auteur(corpus)
 
-    demo_td6(corpus)
+    test_td6(corpus)
+    test_td7(corpus)
 
     # Création du corpus
     corpus = Corpus("Mon corpus")

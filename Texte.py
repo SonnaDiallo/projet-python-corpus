@@ -4,12 +4,12 @@ import re
 
 
 def supprimer_balises(chaine):
-    """Remplace chaque balise HTML (de '<' à '>', sans '>' au milieu) par un espace (TD6, 2.1)."""
+    #Remplace chaque balise HTML (de '<' à '>', sans '>' au milieu) par un espace.
     return re.sub(r"<[^>]*>", " ", chaine)
 
 
 def nettoyer_texte(chaine):
-    """Chaîne de traitements appliquée à un texte (TD6, 2.2) :
+    """Chaîne de traitements appliquée à un texte :
         1. suppression des balises HTML
         2. mise en minuscules
         3. remplacement des retours à la ligne et tabulations par des espaces
@@ -26,5 +26,5 @@ def nettoyer_texte(chaine):
 
 
 def tokeniser(chaine):
-    """Découpe un texte en mots : espace, tabulation, ponctuation... servent de délimiteurs."""
+    #Découpe un texte en mots.
     return [mot for mot in re.split(r"[\W_]+", chaine) if mot]

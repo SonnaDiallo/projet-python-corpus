@@ -26,18 +26,23 @@ class Document:
 
     @staticmethod
     def parse_date(valeur):
-        """Convertit une chaîne ISO 8601 (ex. '2024-05-03T12:30:00Z') en datetime.
-
-        Renvoie None si la valeur est vide ou illisible, afin de ne jamais
-        faire planter le chargement du corpus à cause d'une date mal formée.
-        """
+        """Convertit une date en datetime."""
         if not valeur:
             return None
+
         try:
-            # fromisoformat n'accepte pas le 'Z' final avant Python 3.11
-            return datetime.fromisoformat(str(valeur).replace("Z", "+00:00")).replace(tzinfo=None)
+            # Format ISO 8601
+            return datetime.fromisoformat(
+                str(valeur).replace("Z", "+00:00")
+            ).replace(tzinfo=None)
         except ValueError:
-            return None
+            try:
+                # Format anglais : April 12, 2015
+                return datetime.strptime(
+                    str(valeur), "%B %d, %Y"
+                )
+            except ValueError:
+                return None
 
     # Accesseurs et mutateurs
     def getTitre(self):

@@ -39,7 +39,7 @@ class Author:
         #Taille moyenne (en caractères) des documents de l'auteur.
         if self.__ndoc == 0:
             return 0
-        return sum(len(d.texte) for d in self.__production.values()) / self.__ndoc
+        return sum(len(d.getTexte()) for d in self.__production.values()) / self.__ndoc
 
     def __str__(self):
         return f"{self.__name} ({self.__ndoc} document(s))"

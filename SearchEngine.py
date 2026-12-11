@@ -5,6 +5,7 @@ scipy.sparse sert uniquement à stocker efficacement cette matrice creuse.
 """
 
 from collections import Counter
+from tqdm import tqdm
 
 import numpy as np
 import pandas as pd
@@ -40,15 +41,16 @@ class SearchEngine:
     def __construire_mat_TF(self):
         #matrice TF, construite en COO (lignes, colonnes, valeurs) puis convertie en CSR.
         lignes, colonnes, valeurs = [], [], []
-        for i, doc in enumerate(self.docs):
+        for i, doc in enumerate(tqdm(self.docs, desc="Construction de la matrice TF")):
             compte = Counter(tokeniser(nettoyer_texte(doc.getTexte())))
             for mot, nb in compte.items():
                 lignes.append(i)
                 colonnes.append(self.vocab[mot]["id"])
                 valeurs.append(nb)
-        self.mat_TF = csr_matrix((valeurs, (lignes, colonnes)),
-                                 shape=(len(self.docs), len(self.vocab)), dtype=float)
-
+        self.mat_TF = csr_matrix(
+            (valeurs, (lignes, colonnes)),
+            shape=(len(self.docs), len(self.vocab)),
+            dtype=float)
     def __calculer_stats_vocab(self):
         #tf (total d'occurrences) et df (nombre de documents) calculés depuis la matrice.
         tf = np.asarray(self.mat_TF.sum(axis=0)).ravel()
